@@ -8,8 +8,11 @@ Rules (analytics/earnings-dashboard/README.md):
 - Month = the month of yesterday (Europe/Amsterdam). Each source is compared over its own covered days.
 - Networks (CJ, Awin, Rakuten, Impact): day rows by order date, through yesterday.
 - Raptive: day rows, through its latest loaded day. Not loaded before RAPTIVE_FROM -> null, never 0.
-- Amazon US: weekly files only. Month so far = weeks fully inside the month; last month = the same
-  number of weeks starting in the previous month; last year = none (no 2025 weekly files).
+- Amazon US (29 Nov 2026): day rows pasted from Amazon's Earnings page (tag 'All', earnings by ship date)
+  when they reach into this month: month so far = 1st -> last pasted day (<= yesterday), last month / last
+  year = the same days when those days are pasted too, else blank. Tracking-ID rows under it stay on the
+  weekly files. Without day rows in the month: the weekly rule (weeks fully inside the month vs the same
+  number of weeks starting in the previous month; no last year).
 - Clicks: Umami shop_click (since 16 Nov 2026, live site only) mapped to network accounts with
   map_click(); Amazon US clicks come from Amazon's own report. EPC = earnings / clicks.
 - A merchant is listed when it earned this month so far, in all of last month, or in all of the same
@@ -236,11 +239,30 @@ def main(tpl, out, json_out=None):
                          last_month=r2(ap.get(tag, {}).get('e', 0)) if prev_w else None, last_year=None, pending=None, confirmed=None,
                          clicks=at.get(tag, {}).get('c', 0), clicks_last_month=ap.get(tag, {}).get('c', 0) if prev_w else None))
     a_end = max((dt.date.fromisoformat(r['period_end']) for r in wk if r['period_start'] in this_w), default=None)
+    wk_note = (f"{len(this_w)} weekly files, {fmt_range(dt.date.fromisoformat(this_w[0]), a_end)}" if this_w else None)
     amz_row = dict(source='Amazon US', this=r2(sum(k['this'] for k in kids)), last_month=r2(sum(k['last_month'] or 0 for k in kids)) if prev_w else None,
                    last_year=None, pending=None, confirmed=None, clicks=sum(k['clicks'] for k in kids),
                    clicks_last_month=sum(k['clicks_last_month'] or 0 for k in kids) if prev_w else None, children=kids,
                    note=(f"{len(this_w)} weekly files, {fmt_range(dt.date.fromisoformat(this_w[0]), a_end)}; vs first {len(prev_w)} weeks of {pm0.strftime('%b')}" if this_w else "no weekly file for this month yet"))
     amz_row['days'] = 7 * len(this_w)   # covered days = the weekly files inside the month
+    # day rows pasted from the Earnings page (29 Nov 2026) replace the weekly totals when they reach into this month
+    ad = q(f"""select coalesce(json_agg(x order by d),'[]') from (select period_start d, sum(clicks) c, sum(earnings_usd) e
+              from rsg.revenue_period where source='amazon_us' and grain='day' and period_start <= {lit(yday)} group by 1) x""")
+    ad = {dt.date.fromisoformat(r['d']): r for r in ad}
+    amz_daily = bool(ad) and max(ad) >= m0
+    if amz_daily:
+        a_end = min(yday, max(ad))
+        def asum(a, b, k):   # None unless every day a..b is pasted
+            ds = [a + dt.timedelta(days=i) for i in range((b - a).days + 1)]
+            return sum(ad[d][k] or 0 for d in ds) if all(d in ad for d in ds) else None
+        lm_win = (pm0, clamp_day(pm0, a_end.day)); ly_win = (ly0, clamp_day(ly0, a_end.day))
+        lm_c = asum(*lm_win, 'c')
+        amz_row.update(this=r2(asum(m0, a_end, 'e') or 0), clicks=asum(m0, a_end, 'c'),
+                       last_month=r2(asum(*lm_win, 'e')), clicks_last_month=lm_c, last_year=r2(asum(*ly_win, 'e')),
+                       days=(a_end - m0).days + 1, epc_earnings=None,
+                       note=f"daily to {a_end.day} {a_end.strftime('%b')}, earnings by ship date"
+                            + (f" · by tracking ID: {wk_note}" if wk_note else " · by tracking ID: no weekly file this month yet"))
+        if lm_c is None: amz_row['last_month'] = None
     mtd.insert(1, amz_row)
 
     # ---- daily chart (day sources)
@@ -251,6 +273,8 @@ def main(tpl, out, json_out=None):
     for s in ['raptive'] + loaded:
         m = {r['d']: r['e'] for r in dd if r['source'] == s}
         daily[LABEL[s]] = [r2(m.get(d.isoformat(), 0)) if d <= end[s] else None for d in days]
+    if amz_daily:
+        daily[LABEL['amazon_us']] = [r2(ad[d]['e']) if d in ad and d <= a_end else None for d in days]
 
     # ---- 13 months
     months = [month_add(ly0, i) for i in range(13)]
@@ -271,7 +295,7 @@ def main(tpl, out, json_out=None):
     def pt(win_day, weeks):
         if not win_day: return {}
         res = q(f"""select coalesce(json_agg(x),'[]') from (select page_group g, sum(earnings_usd) e from rsg.revenue_by_page_type
-                  where ((grain='day' and period_start between {lit(win_day[0])} and {lit(win_day[1])})
+                  where ((grain='day' and source <> 'amazon_us' and period_start between {lit(win_day[0])} and {lit(win_day[1])})
                          or (grain='week' and source='amazon_us' and period_start in ({','.join(lit(dt.date.fromisoformat(w)) for w in weeks) or 'NULL'})))
                   group by 1) x""")
         return {r['g']: r['e'] or 0 for r in res}
@@ -319,7 +343,7 @@ def main(tpl, out, json_out=None):
                   'last_year_label': fmt_range(ly0, clamp_day(ly0, net_end.day)),
                   'last_year_missing': [r['source'] for r in mtd if r['last_year'] is None and (r['this'] or 0) > 0]},
         'coverage': [{'source': 'Raptive', 'through': end['raptive'].isoformat(), 'note': f"from {rap_min.strftime('%-d %b %Y')}"},
-                     {'source': 'Amazon US', 'through': (a_end or dt.date.fromisoformat(cov['amazon_week_end'])).isoformat(), 'note': 'weekly download'}]
+                     {'source': 'Amazon US', 'through': (a_end or dt.date.fromisoformat(cov['amazon_week_end'])).isoformat(), 'note': 'pasted daily from the Earnings page' if amz_daily else 'weekly download'}]
                     + [{'source': LABEL[s], 'through': end[s].isoformat()} for s in loaded],
         'sources': [LABEL[s] for s in ORDER if s not in NETS or s in loaded],
         'mtd': mtd,

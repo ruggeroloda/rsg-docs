@@ -105,7 +105,7 @@ select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid 
     <div class="sub">Earnings per day by source, US dollars</div>
     <div class="legend" id="daily-legend"></div>
     <div class="chart" id="daily"></div>
-    <div class="foot">Amazon has no daily figures (weekly downloads): it is in the month totals and the table, not here.</div>
+    <div class="foot">Amazon US: earnings on the day items ship (a Black Friday order lands when it ships), pasted from Amazon's Earnings page once a week, so its last days fill in at the next paste.</div>
   </section>
 
   <section class="card">
@@ -286,7 +286,7 @@ function draw(){
 }
 legend('daily-legend',dailyNames);
 if(dailyNames.some(nm=>D.daily.dates.some((d,i)=>d<=M.yesterday&&D.daily.series[nm][i]==null)))
-  el('daily-legend').insertAdjacentHTML('beforeend','<span><span class="sw" style="background:repeating-linear-gradient(45deg,var(--grid) 0 2px,var(--surface) 2px 4px)"></span>Hatched: a source has not reported that day yet (Raptive comes 2–3 days late)</span>'); legend('monthly-legend',D.sources);
+  el('daily-legend').insertAdjacentHTML('beforeend','<span><span class="sw" style="background:repeating-linear-gradient(45deg,var(--grid) 0 2px,var(--surface) 2px 4px)"></span>Hatched: a source has not reported that day yet (Raptive comes 2–3 days late; Amazon until the next weekly paste)</span>'); legend('monthly-legend',D.sources);
 
 // one merchant over time
 const MK=Object.keys(D.merchants||{});

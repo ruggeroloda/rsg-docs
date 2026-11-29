@@ -6,6 +6,7 @@ CREATE TABLE IF NOT EXISTS rsg.revenue_period (
   source        text    NOT NULL,             -- amazon_us | cj | awin | rakuten | avantlink | impact | raptive
   account       text    NOT NULL,             -- store / publisher id (Amazon: pimeagi-20 store)
   grain         text    NOT NULL CHECK (grain IN ('day','week','month','other')),  -- never sum across grains
+                                              -- amazon_us day rows (29 Nov 2026) = site totals, tag 'All'
   period_start  date    NOT NULL,
   period_end    date    NOT NULL,             -- inclusive; = period_start for daily sources
   date_basis    text    NOT NULL,             -- order | booking | amazon (Amazon summary: clicks/orders by order date, earnings by ship date)
@@ -103,6 +104,7 @@ INSERT INTO rsg.revenue_tag_map (source, tag, valid_from, valid_to, page_type, n
  ('amazon_us','pimeagi-20',       '2000-01-01', NULL,        'untagged',   'main store tag: old amzn.to links, no-offer fallback, links outside the site'),
  ('amazon_us','rsg-comp-20',      '2000-01-01', NULL,        'comparison', NULL),
  ('amazon_us','rsg-tube-20',      '2000-01-01', NULL,        'offsite',    'YouTube / old short links'),
+ ('amazon_us','All',              '2000-01-01', NULL,        'all_pages',  'daily totals pasted from the Earnings page (29 Nov 2026): no tag split; page types come from the weekly files'),
 -- scheme 1: old DFS, until 10 Nov 2026
  ('amazon_us','rsg-single-20',    '2000-01-01', '2026-11-10','review',     'road + training reviews, old and new (old DFS default)'),
  ('amazon_us','rsg-single-trail-20','2000-01-01', NULL,      'review',     'trail reviews (retired 10 Nov 2026)'),
@@ -166,7 +168,7 @@ SELECT source, grain, period_start, period_end,
        CASE WHEN pt IN ('review','old_review','gps_review') THEN 'reviews'
             WHEN pt = 'comparison' THEN 'comparisons'
             WHEN pt IN ('top_list','guide','review_list') THEN 'lists'
-            WHEN pt IN ('untagged','hidden') THEN pt
+            WHEN pt IN ('untagged','hidden','all_pages') THEN pt
             WHEN pt IS NULL THEN 'unmapped'
             ELSE 'rest' END AS page_group,
        sum(clicks) AS clicks, sum(items_ordered) AS items_ordered,
