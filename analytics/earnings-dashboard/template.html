@@ -172,15 +172,16 @@ el('generated').textContent = 'Updated '+new Date(D.generated).toLocaleString('e
 if(D.sample) el('sample-note').hidden=false;
 
 // month to date
-const M=D.month, tot=sum(D.mtd.map(r=>r.this)), lm=sum(D.mtd.map(r=>r.last_month)), lyMiss=(M.last_year_missing||[]), ly=lyMiss.length?null:sum(D.mtd.map(r=>r.last_year));
+const M=D.month, tot=sum(D.mtd.map(r=>r.this)), lmMiss=(M.last_month_missing||[]), lm=lmMiss.length?null:sum(D.mtd.map(r=>r.last_month)), lyMiss=(M.last_year_missing||[]), ly=lyMiss.length?null:sum(D.mtd.map(r=>r.last_year));
+// like-for-like when a source has no data for the compared days (29 Nov 2026: Amazon daily pastes start 30 Oct)
+const partial=(k,label,miss)=>{ const av=D.mtd.filter(r=>r[k]!=null), a=sum(av.map(r=>r.this)), b=sum(av.map(r=>r[k]));
+  return '<span class="delta">'+(av.length?delta(a,b)+' vs '+label+', '+av.map(r=>r.source).join(' + ')+' only ('+usd(a)+' vs '+usd(b)+')':'vs '+label+': no data')+'; no '+miss.join(' or ')+' data for those days</span>'; };
 el('mtd-title').textContent = M.label+' so far';
 el('mtd-sub').textContent = 'US dollars · '+(M.through_by||[{label:'All sources',through:M.through}]).map(b=>b.label+' to '+day(b.through)).join(' · ');
 el('mtd-total').textContent = usd(tot);
 el('mtd-deltas').innerHTML =
-  '<span class="delta">'+delta(tot,lm)+' vs '+M.last_month_label+' ('+usd(lm)+')</span>'+
-  (ly==null ? (()=>{ const av=D.mtd.filter(r=>r.last_year!=null), a=sum(av.map(r=>r.this)), b=sum(av.map(r=>r.last_year));
-      return '<span class="delta">'+(av.length?delta(a,b)+' vs '+M.last_year_label+', '+av.map(r=>r.source).join(' + ')+' only ('+usd(a)+' vs '+usd(b)+')':'vs '+M.last_year_label+': no data')+'; no '+lyMiss.join(' or ')+' data that far back</span>'; })()
-   : '<span class="delta">'+delta(tot,ly)+' vs '+M.last_year_label+' ('+usd(ly)+')</span>');
+  (lm==null ? partial('last_month',M.last_month_label,lmMiss) : '<span class="delta">'+delta(tot,lm)+' vs '+M.last_month_label+' ('+usd(lm)+')</span>')+
+  (ly==null ? partial('last_year',M.last_year_label,lyMiss) : '<span class="delta">'+delta(tot,ly)+' vs '+M.last_year_label+' ('+usd(ly)+')</span>');
 
 const pend=sum(D.mtd.map(r=>r.pending)), conf=sum(D.mtd.map(r=>r.confirmed));
 // pace per source over the days it covers (27 Nov 2026): Raptive lags 2-3 days, Amazon is weekly

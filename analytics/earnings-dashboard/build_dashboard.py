@@ -341,7 +341,8 @@ def main(tpl, out, json_out=None):
                   'days_in_month': (month_add(m0, 1) - m0).days,
                   'last_month_label': fmt_range(pm0, clamp_day(pm0, net_end.day)),
                   'last_year_label': fmt_range(ly0, clamp_day(ly0, net_end.day)),
-                  'last_year_missing': [r['source'] for r in mtd if r['last_year'] is None and (r['this'] or 0) > 0]},
+                  'last_year_missing': [r['source'] for r in mtd if r['last_year'] is None and (r['this'] or 0) > 0],
+                  'last_month_missing': [r['source'] for r in mtd if r['last_month'] is None and (r['this'] or 0) > 0]},
         'coverage': [{'source': 'Raptive', 'through': end['raptive'].isoformat(), 'note': f"from {rap_min.strftime('%-d %b %Y')}"},
                      {'source': 'Amazon US', 'through': (a_end or dt.date.fromisoformat(cov['amazon_week_end'])).isoformat(), 'note': 'pasted daily from the Earnings page' if amz_daily else 'weekly download'}]
                     + [{'source': LABEL[s], 'through': end[s].isoformat()} for s in loaded],
