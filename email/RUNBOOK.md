@@ -23,7 +23,7 @@ DNS (Route 53): SPF `include:_spf.mailersend.net a mx include:_spf.mlsend.com ~a
 ## Rules in force
 - Amazon links in email only to opted-in subscribers; never Amazon prices in emails; check AWIN/CJ advertisers allow email traffic. Allowed (checked): Nike US (CJ), Nike UK + Hoka UK (Awin, Ruggero 27 Nov), New Balance EMEA (Impact contract has no email restriction). Not confirmed: adidas AU (Awin).
 - **Every link carries our sub-ID in its own network's parameter**, chosen by link domain (CJ `sid`, Rakuten `u1`, Awin `clickref`, Impact `subId1`, Commission Factory `UniqueId`, Partnerize path `/pubref:<id>/`, AvantLink `ctc`); the build stops on an unknown domain. Before scheduling: list every link's host + sub-ID parameter. (27 Nov: the AU email went out with `sid=` on Commission Factory links, so no sub-ID on its 6 Pace Athletic buttons.)
-- **Zappos pays 0 % on items ≥ 30 % below its original price** (Rakuten offer "10 % Content Baseline", seen 27 Nov): keep Zappos in deals emails but not leading; lead with shops that pay on discounts (Nike, HOKA, Road Runner Sports, Running Warehouse, adidas, Brooks).
+- **Zappos pays 0 % on items ≥ 30 % below its original price** (Rakuten offer "10 % Content Baseline", seen 27 Nov): **no Zappos in deals emails from the Cyber Monday email (30 Nov) on** (Ruggero 29 Nov: 4 of 6 November $0 Zappos lines came from deals emails); use shops that pay on discounts (Nike, HOKA, Road Runner Sports, Running Warehouse, adidas, Brooks). Site: decided after the Rakuten offer that follows 8 Dec.
 - Look: a short personal note from Ruggero at the top, no blue hero block (Ruggero 26 Nov).
 - DOI only where required (EU/EEA/CH); single opt-in elsewhere, with the newsletter stated at the point of sign-up (26 Jul).
 - Clean the list before choosing a platform; wanted: smart list management and create/send through an API (9 Nov).
@@ -44,7 +44,7 @@ DNS (Route 53): SPF `include:_spf.mailersend.net a mx include:_spf.mlsend.com ~a
 | US A | 64234545 | BF2026 – USA | 27 Nov 14:00 | `email-20261127-60…88` |
 | US B (same offers, "ends tonight") | 64234553 | BF2026 – USA (everyone, Ruggero) | Sat 28 Nov 02:00 | `email-20261128-01…29` |
 
-Canada skipped (only 2 MEC deals, no store offers). Next: **Cyber Monday 30 Nov, US only** (BF2026 – USA; refresh the group Sunday evening; codes PUMA CHEER, ASICS CYBER, Zappos, Under Armour BLACKFRIDAY/EXTRA15, Finish Line; re-check Nike).
+Canada skipped (only 2 MEC deals, no store offers). Next: **Cyber Monday 30 Nov, US only, no Zappos** (BF2026 – USA; refresh the group Sunday evening; codes PUMA CHEER, ASICS CYBER, Under Armour BLACKFRIDAY/EXTRA15, Finish Line; re-check Nike).
 
 ## Open
 1. List cleanup: active = opened or clicked in 12 months → one re-engagement email → remove non-responders (ROADMAP "Email list cleanup").
