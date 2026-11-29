@@ -183,3 +183,5 @@ Dated, one line each, in date order (newest at the bottom). A line that was late
 - **List prices per currency** (reviewed 19 Nov, not decided): existing WordPress fields, one per currency (EUR = `rrp_de`), DFS lookup by currency; feeds' own list prices propose raises only, approved before writing; no brand-site scrapers. US test run: 10 proposals. `dfs/LIST-PRICES-2026-11-19.md` (replaces the 24 Jun scraper plan if agreed).
 - Email platform: MailerLite vs EmailOctopus vs Listmonk + Amazon SES (after list cleanup).
 - Automations: Make scenarios → n8n or plain Python (after the bank import move).
+- 2026-11-29 — **Amazon US by day on the earnings dashboard** (Ruggero: "do the build step"): the Reports → Earnings daily table has no download, so it is pasted into the chat weekly (Wednesday, Last 30 days) and loaded as `amazon_us` day rows (tag `All`); dashboard total, pace and day chart use them, tracking IDs stay weekly. `analytics/earnings-dashboard/README.md` "Amazon US by day"
+- 2026-11-29 — **Scraper alarm on** (Ruggero created healthchecks.io `rsg-scraper`); Partnerize API keys stored (`_private/partnerize.txt`), loader after SportsShoes goes live.

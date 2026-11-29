@@ -6,7 +6,7 @@ Ruggero 25 Nov: a page to check earnings, including the current month. Chosen: *
 - `sample.json`: made-up numbers (`"sample": true` shows a "Sample numbers" banner). `preview-desktop-mobile.png`: desktop + phone render.
 - **Added 25 Nov (Ruggero):** ▸ on each source row opens its merchants (Amazon: tracking IDs; Raptive has none); Clicks + EPC (= earnings ÷ affiliate clicks; clicks from our click log for the networks, Amazon's own report for Amazon; this month and the same days last month); "One merchant over time": pick a merchant (or click its name in the table) → affiliate clicks and earnings per week, last 13 weeks, two charts on one time axis (traffic = affiliate clicks, Ruggero 25 Nov).
 - Data needed for that: per-merchant rows (`mtd[].children`) and weekly clicks + earnings per merchant (`merchants`) — network `account` = merchant in `rsg.revenue_period`; clicks from Umami `shop_click` (merchant name → network account mapping still to build).
-- Sections: month so far (vs same days last month and last year), per-day pace, month end at this pace, pending / confirmed; day-by-day stacked by source (Amazon has no daily rows: month totals only); by source table; last 13 months stacked; by page type (incl. "Not mapped yet"); data-through date per source.
+- Sections: month so far (vs same days last month and last year), per-day pace, month end at this pace, pending / confirmed; day-by-day stacked by source (Amazon daily since 29 Nov, see below); by source table; last 13 months stacked; by page type (incl. "Not mapped yet"); data-through date per source.
 
 Next (when Ruggero says go): build script reading `rsg.revenue_period` / `revenue_by_page_type` → JSON → page, served behind a login on rsgmedia; Amazon month-to-date = weeks loaded.
 
@@ -30,3 +30,10 @@ Next (when Ruggero says go): build script reading `rsg.revenue_period` / `revenu
 - "Per day so far" and "Month end at this pace" = per source, this month's earnings ÷ the days that source covers (`days` on each row: day sources = 1st → their last day; Amazon US = 7 × weekly files in the month), summed. Clicks-only rows left out.
 - Daily chart: a day up to yesterday where a source has not reported yet is hatched; its tooltip says "<source>: not in yet".
 - Swapped in 27 Nov ~11:27 UTC; previous version `~/revenue/dashboard/*.bak-20261127b`.
+
+## Amazon US by day (29 Nov 2026, Ruggero)
+- Source: Associates Central → Reports → **Earnings** (https://affiliate-program.amazon.com/p/reporting/earnings). The daily table has **no download** (the "Download Reports" dialog only offers Linked Product / Category / Tracking ID / Top Sellers, and Linked Product came back empty), so Ruggero **pastes the table into the RSG chat every Wednesday** with "Last 30 days" (longer ranges fine). Days match the weekly Tracking-Id files exactly (2–8 and 16–22 Nov checked).
+- Claude: `python3 -I analytics/amazon-reader/load_amazon_daily.py --from-paste raw.txt data-drops/amazon/daily <paste date>` → `data-drops/amazon/daily/amazon_daily_<first>_<last>_pasted-<date>.csv` (Mac, not in git), then `load_amazon_daily.py data-drops/amazon/daily > amazon_daily.sql` piped into Postgres on rsgmedia. Rows: `amazon_us`, grain `day`, tag `All` (page type `all_pages`), earnings by ship date; each day replaced, newer paste wins.
+- Dashboard: Amazon US month so far, per-day pace, the day chart and "to <day>" in the header come from the day rows; tracking-ID rows under it stay on the weekly files (note on the row). Last month / last year only when those days are pasted too; otherwise the header compares like for like ("… only; no Amazon US data for those days"). Page types keep Amazon on its weekly files.
+- First paste 30 Oct – 27 Nov. Swapped in 29 Nov ~09:57 CET; previous version `~/revenue/dashboard/*.bak-20261129`, page `~/earnings-dash/index.html.bak-20261129`.
+- To fill last month / last year: one paste of 1 Nov 2025 – 29 Oct 2026 (asked 29 Nov).
