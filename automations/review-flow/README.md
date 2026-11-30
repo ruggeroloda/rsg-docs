@@ -1,6 +1,6 @@
 # Review insert flow (Airtable → WordPress draft), n8n
 
-_State 25 Nov 2026: built, imported **inactive** on rsgmedia n8n (`rsgReviewInsert1`, "RSG — Review Insert (Airtable to WordPress)"), staging version. Road, trail and training tested on staging 25 Nov (below). Make's three insert scenarios still run. Brief: `../../content/BRIEF-REVIEW-FLOW-N8N-2026-11-25.md`._
+_State 30 Nov 2026: built, imported **inactive** on rsgmedia n8n (`rsgReviewInsert1`, "RSG — Review Insert (Airtable to WordPress)"), staging version. Since 30 Nov the SEO meta (title, description, keywords + the old trail/training keys) goes with the draft through REST with the flow's own WordPress login (no Make connector key), and the shoe's **first Stock Image** is uploaded as the professional image, which the theme cuts out with Pixian. Both need theme branch `rest-review-meta` (rsg-core meta registration + `includes/remove_bg.php` REST hook) on live before the switch; on staging since 30 Nov. Tested on staging 25 + 30 Nov (below). Make's three insert scenarios still run. Brief: `../../content/BRIEF-REVIEW-FLOW-N8N-2026-11-25.md`._
 
 ## Files
 - `fields.json` — the field list: Airtable field ID → WordPress `acf` name, per shoe type, plus what Make sent that is dropped and why. **The only place to change a field.**
@@ -13,9 +13,9 @@ _State 25 Nov 2026: built, imported **inactive** on rsgmedia n8n (`rsgReviewInse
 2. WordPress users with a writer role (108, two pages) → author by the reviewer's name. No match → draft by the API user (Make took the first search hit).
 3. Airtable "Shoe Reviews": status = picked status and no WordPress ID (field IDs, not names).
 4. Per review: type from Category (Trail / Training, else road), `acf` built from `fields.json`; skipped (not an error) when it already has a WordPress ID or has no Edited Images.
-5. Create the draft (`title`, `status: draft`, `shoes_type`, `author`, `acf`, plus content/excerpt from `make_extras`) → "Make extras (temporary)" writes the plain meta Make wrote (title, description, keywords, …: title and description feed the page title and meta description through the theme's SEO module `includes/plugins/seo.php`) through the Make connector plugin key (n8n credential `rsgWpMakeKey0001`, header `iwc-api-key`; WordPress REST can't write unregistered meta) → write WordPress ID + link back to Airtable.
-6. Each Edited Image: download → upload to the media library attached to the draft (title "… Review - picture N", alt/description "Picture of …", as Make).
-7. Gallery: the uploaded pictures, in Airtable order, become the review's gallery (the field takes at most 19: the first 19). Swap pictures in wp-admin if needed.
+5. Create the draft (`title`, `status: draft`, `shoes_type`, `author`, `acf`, content/excerpt and `meta` from `make_extras`: title and description feed the page title and meta description through the theme's SEO module `includes/plugins/seo.php`; registered for REST in rsg-core `inc/content-model.php` since 30 Nov) → write WordPress ID + link back to Airtable.
+6. Each Edited Image: download → upload to the media library attached to the draft (title "… Review - picture N", alt/description "Picture of …", as Make). Plus the shoe's **first Stock Image** (Running Shoes, via the lookup `fldbWiFQP5jiHZzTA`; Ruggero drags the colourway that matches the tested pair to first place; the scraper writes that field only when it creates the shoe), uploaded as "… Review - cut-out".
+7. Gallery: the uploaded pictures, in Airtable order, become the review's gallery (the field takes at most 19: the first 19). Swap pictures in wp-admin if needed. The same call sets `professional_image` to the stock upload; the theme's REST hook (`rsg_pixian_cutout_on_rest`) then makes the 1280×960 PNG cut-out (no stock image → no cut-out, set it in wp-admin as before).
 8. Status → "In Wordpress".
 Reviews that can't be inserted (no reviewer on the shoe in Running Shoes, reviewer not a WordPress writer, no Edited Images) are not touched and the run fails at the end with their names, so the Error Notifier mails the list (the others are inserted first).
 Errors go to "RSG — Error Notifier". If a picture fails, the review keeps its WordPress ID and status "Ready to Publish": fix by hand (the flow won't create a second draft).
@@ -64,3 +64,8 @@ Plan: `../../content/categories-2026-11-25/BRIEF-BUILD.md` step 7. Table "Runnin
 - **RSG Category** `fldcXzQti8Vio4WGK` (Daily trainer / Max cushion / Performance trainer / Race; Gym empty) → road: `daily-trainer` / `max-cushion` / `performance-trainer` / `racing`; trail: Daily trainer = no extra term, `trail-max-cushion`, `trail-race`. The slug list is the theme's `includes/shoe-types.php`.
 - **RSG Stability** `fldIZCA0anlfpUZ8D` (checkbox) → `stability` term.
 - "Shoe Category" (`fldFtgmgejT5kOu2m`) is hidden in every view, not deleted; the flow above still reads it through "Shoe Reviews" → Category (`fldGXpqPGYhh6VqV4`) until step 7 switches it to the three fields (lookups needed in "Shoe Reviews"). Views "Shoes to Assign" (3) and "Shoes to Buy" are grouped by RSG Surface → RSG Category → RSG Stability instead of Shoe Category (Ruggero 26 Nov: stability shoes in their own group); the Spikes filters still use the old field.
+
+## Staging test, 30 Nov 2026 (Nano X4 `recHgDXhO3CJ1KgBq`, Cascadia 19 `reciWIViLsRkAvTAJ`; Cumulus 28 `recDdXSlTO9A63Y6L` correctly reported: no reviewer)
+- SEO meta through REST: title, description, keywords on the trail draft; title + the two old "good for" keys on training. Make connector key not used.
+- Cut-out: both drafts got a 1280×960 PNG professional image from their first Stock Image (checked by eye: clean). Gallery 19 / 11. Test drafts and their pictures deleted; `workflow-staging.json` re-imported (inactive).
+- Live checks: Kristin Lassen is WordPress user 54 (contributor, accepted) and matches her Airtable reviewer name; the flow's app password is the same on live (staging is a copy of live).

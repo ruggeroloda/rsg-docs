@@ -1,5 +1,7 @@
 # Old articles prune (D5) — plan, on hold until the week of 7 Dec 2026
 
+**DROPPED 30 Nov 2026 (Ruggero): no old-article prune.** Old pages may carry backlinks we cannot see in full, and this analysis itself expected no traffic gain. Kept for reference only.
+
 **20 Nov 2026: moved from ~22 Nov to the week of 7 Dec (Ruggero), after the core update and Black Friday. Read `PRUNE-ANALYSIS-2026-11-20.md` first: it changes the redirect rule (301 only to a same-shoe or same-topic page) and stages the work in two batches.**
 
 _Status 15 Nov 2026: data joined and first-pass proposal made; **nothing changed on live or staging**. Ruggero (15 Nov):

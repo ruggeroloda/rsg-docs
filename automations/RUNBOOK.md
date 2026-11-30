@@ -13,7 +13,7 @@ _Current state only. Checked 11 Nov 2026 (n8n database read-only, Make via its A
 - **Life — GCal to Airtable Events Sync** (personal, hourly; last run 11 Nov).
 - **RSG — Clear Old Review Images (Airtable Nodes)** (scheduled; last run 1 Nov).
 - **RSG — Error Notifier** (error workflow).
-- **RSG — Review Insert (Airtable to WordPress)** (`rsgReviewInsert1`, built 25 Nov, **inactive**, staging version): replaces the three Make inserts once Ruggero says "deploy to live" (planned Tue 1 Dec). Generated from `review-flow/fields.json`; how it works, how to test and run it: `review-flow/README.md`. Credentials: Airtable PAT `4oQJXi2Yfbu7VWsD`, WordPress app password `2rc23hiXxgr0E9qT`, Make connector key `rsgWpMakeKey0001` (header `iwc-api-key`, same on live + staging; only for the plain SEO meta title/description/keywords, which WordPress REST can't write).
+- **RSG — Review Insert (Airtable to WordPress)** (`rsgReviewInsert1`, built 25 Nov, **inactive**, staging version): replaces the three Make inserts once Ruggero says "deploy to live" (planned Tue 1 Dec). Generated from `review-flow/fields.json`; how it works, how to test and run it: `review-flow/README.md`. Credentials: Airtable PAT `4oQJXi2Yfbu7VWsD`, WordPress app password `2rc23hiXxgr0E9qT` (same password on live and staging). Since 30 Nov it no longer uses the Make connector key: the SEO meta goes with the draft through REST, and the first Stock Image becomes the professional image (cut-out). Both need theme branch `rest-review-meta` on live first (staging since 30 Nov).
 - Inactive (33 on 12 Nov): "RSG — Full Import" (the bank import copy, never run), outgoing-invoice v1–v4 + "(Final)" + "[OLD]", invoices stage 1 ×2, 2 inactive copies of "Clear Old Review Images", "My workflow", archive-marketing-emails ×2, auto-assign clients, save review pictures to Dropbox, LifeOS ×2, 15 Stargrid workflows (posting/QA, off).
 
 ## Make — scenarios
@@ -50,6 +50,6 @@ Statement files (ABN AMRO, ICS, PayPal) are downloaded by Ruggero, uploaded to t
 ## Open
 1. Bank import move → cancel n8n Cloud (ROADMAP "Bank import").
 2. Clean the self-hosted n8n of duplicates/old versions (invoice v1–v4, duplicate "Clear Old Review Images", "My workflow") once the real ones are known.
-3. Review inserts: switch Make → n8n (ROADMAP, 1 Dec, needs "deploy to live"). Later: register title/description/keywords for REST in rsg-core, then drop the Make connector key from the flow and remove the plugin.
+3. Review inserts: switch Make → n8n (ROADMAP, needs "deploy to live": theme branch `rest-review-meta` live first, then the flow). After the switch: remove the Make connector plugin (integromat-connector) once no Make scenario uses it.
 4. Port the accounting scenarios, then cancel Make.
 5. "RSG — Error Notifier" has its Resend API key written in the node: move it to an n8n credential and rotate it (ROADMAP "Rotate exposed keys").

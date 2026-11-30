@@ -1,5 +1,7 @@
 # Prune analysis: should RSG prune, what, and how far?
 
+**DROPPED 30 Nov 2026 (Ruggero): no old-article prune.** Old pages may carry backlinks we cannot see in full, and this analysis itself expected no traffic gain. Kept for reference only.
+
 _Claude Fable, 20 Nov 2026, from `BRIEF-PRUNE-ANALYSIS-2026-11-20.md`. **Updated 21 Nov with Bing Webmaster link data (section 6): tier 3 is not link-free; the conclusions stand, proposed: the batch-1 list shrinks by 39 pages.** An analysis and a staged plan; **nothing changed on live or staging**. Working files (Mac only, not in git): `_work/prune-analysis-20261120/` (`build.py` → `pages.csv`, one row per published indexable page; `tab.py`; `unknown-urls-oct.csv`). "Clicks" = Search Console web search; "12 months" = Nov 2025 – Oct 2026; "views" = GA4 page views, all sources._
 
 ## Answer in six lines
