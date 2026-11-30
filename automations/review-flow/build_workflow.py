@@ -85,6 +85,11 @@ for (const r of recs) {
   if (!blank(fl[A.wordpress_id]) && !S.test_record) { out.push({ json: { skip: 'already has WordPress ID', record_id: r.id, title } }); continue; }
   const images = [].concat(fl[A.edited_images] || []).map(a => ({ url: a.url, filename: a.filename }));
   if (!images.length) { out.push({ json: { skip: 'no Edited Images', problem: true, record_id: r.id, title } }); continue; }
+  // Cut-out source: the FIRST Stock Image of the shoe in Running Shoes (Ruggero drags the colourway that matches the
+  // tested pair to first place). Uploaded as the review's professional image; the theme runs Pixian on it (30 Nov 2026).
+  const st = [].concat(fl[A.stock_image] || [])[0];
+  const ext = { 'image/png': '.png', 'image/webp': '.webp' }[st && st.type] || '.jpg';   // Airtable stock names have no extension
+  const stock = st && st.url ? { url: st.url, filename: (st.filename || 'stock').replace(/\.(jpe?g|png|webp)$/i, '').replace(/[^A-Za-z0-9 ._-]+/g, '-').trim() + ext } : null;
   const type = shoeType(fl);
   const T = F.types[type];
   const acf = {};
@@ -112,7 +117,7 @@ for (const r of recs) {
   out.push({ json: {
     record_id: r.id, type, post_type: T.post_type, path: T.path, title,
     shoe: txt(fl[A.shoe]), reviewer,
-    images, body, meta,
+    images, body, meta, stock,
   } });
 }
 return out;
@@ -130,6 +135,11 @@ for (let i = 0; i < items.length; i++) {
             title: b.title + ' - picture ' + (k + 1), alt: 'Picture of ' + b.shoe },
     pairedItem: { item: i },
   }));
+  if (b.stock) out.push({
+    json: { record_id: b.record_id, post_id: post.id, post_type: b.post_type, url: b.stock.url, filename: b.stock.filename,
+            title: b.title + ' - cut-out', alt: 'Picture of ' + b.shoe, stock: true },
+    pairedItem: { item: i },
+  });
 }
 return out;
 """
@@ -140,7 +150,8 @@ const byRecord = new Map();
 $input.all().forEach((it, i) => {
   const img = $('One item per image').itemMatching(i).json;
   if (!byRecord.has(img.record_id)) byRecord.set(img.record_id, { record_id: img.record_id, post_id: img.post_id, post_type: img.post_type, gallery: [] });
-  byRecord.get(img.record_id).gallery.push(it.json.id);
+  if (img.stock) byRecord.get(img.record_id).professional = it.json.id;   // the stock photo: cut-out, not gallery
+  else byRecord.get(img.record_id).gallery.push(it.json.id);
 });
 // The gallery field takes at most 19 pictures (field setting): the first 19, in Airtable order; swap in wp-admin if needed.
 return [...byRecord.values()].map(j => ({ json: { ...j, gallery: j.gallery.slice(0, 19) } }));
@@ -253,7 +264,7 @@ def build(target, test_record=None):
         wp_http("Set gallery", [2530, 100], "POST",
                 "={{ $('Settings').first().json.wp }}/wp-json/wp/v2/{{ $json.post_type }}/{{ $json.post_id }}",
                 sendBody=True, specifyBody="json",
-                jsonBody="={{ JSON.stringify({ acf: { gallery: $json.gallery, ds_query: '' } }) }}"),
+                jsonBody="={{ JSON.stringify({ acf: Object.assign({ gallery: $json.gallery, ds_query: '' }, $json.professional ? { professional_image: $json.professional } : {}) }) }}"),
         airtable_http("Mark In Wordpress", [2640, 100], "PATCH",
                       "=" + at + "/{{ $('One item per review').item.json.record_id }}",
                       body="={{ JSON.stringify({ fields: !$('Settings').first().json.write_airtable ? {} : { '" + A["status"] + "': '" + fields["status_done"] + "' } }) }}"),
