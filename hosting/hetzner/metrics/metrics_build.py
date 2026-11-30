@@ -186,29 +186,56 @@ def umami_day(cur, day):
     return rows
 
 # ---------------------------------------------------------------- 4. Search Console
+# Search Console rows left out of impressions, position and CTR (bot floods); clicks are always kept.
+# Site total and page types: the row is subtracted. Device and country splits have no query dimension, so on those
+# days their impressions, position and CTR are not written (clicks still are).
+GSC_EXCLUDE = [
+    # 30 Nov 2026 (Ruggero OK): automated impressions on "best running shoes" from 19 Nov (~1.9M a day, phones
+    # outside the markets, position ~10, ~15 clicks a day): analytics/SEARCH-READ-2026-11-29.md
+    ("https://www.runningshoesguru.com/top/best-running-shoes-right-now/", "best running shoes", "2026-11-19"),
+]
+
+def _gsc_exclude_values():
+    q = lambda x: "'" + x.replace("'", "''") + "'"
+    return ", ".join(f"({q(p)}, {q(k)}, {q(d)})" for p, k, d in GSC_EXCLUDE)
+
 GSC_SQL = """
-WITH c AS (
+WITH ex AS (
+  SELECT q.day, q.page, sum(q.impressions) im, sum(q.position * q.impressions) pw
+  FROM rsg.gsc_query_day q
+  JOIN (VALUES __EXCLUDE__) e(page, query, from_day) ON q.page = e.page AND q.query = e.query AND q.day >= e.from_day::date
+  GROUP BY 1, 2),
+exd AS (SELECT day, sum(im) im, sum(pw) pw FROM ex GROUP BY 1),
+c AS (
   SELECT day, lower(device) dev, clicks, impressions, position,
          CASE WHEN country IN ('usa','gbr','aus','can','deu','irl','nzl')
               THEN upper(CASE country WHEN 'usa' THEN 'us' WHEN 'gbr' THEN 'gb' WHEN 'aus' THEN 'au' WHEN 'can' THEN 'ca'
                                       WHEN 'deu' THEN 'de' WHEN 'irl' THEN 'ie' ELSE 'nz' END) ELSE 'other' END geo
   FROM rsg.gsc_country_day),
-a AS (
-  SELECT day, concat_ws(';', CASE WHEN GROUPING(dev) = 0 THEN 'device=' || dev END,
-                             CASE WHEN GROUPING(geo) = 0 THEN 'country=' || geo END) dims,
-         sum(clicks) cl, sum(impressions) im, sum(position * impressions) / nullif(sum(impressions), 0) pos
+a0 AS (
+  SELECT day, (GROUPING(dev) = 0 OR GROUPING(geo) = 0) split,
+         concat_ws(';', CASE WHEN GROUPING(dev) = 0 THEN 'device=' || dev END,
+                        CASE WHEN GROUPING(geo) = 0 THEN 'country=' || geo END) dims,
+         sum(clicks) cl, sum(impressions) im, sum(position * impressions) pw
   FROM c GROUP BY day, GROUPING SETS ((), (dev), (geo))),
+a AS (
+  SELECT a0.day, a0.dims, a0.cl,
+         CASE WHEN exd.day IS NULL THEN a0.im WHEN a0.split THEN NULL ELSE a0.im - exd.im END im,
+         CASE WHEN exd.day IS NULL THEN a0.pw WHEN a0.split THEN NULL ELSE a0.pw - exd.pw END pw
+  FROM a0 LEFT JOIN exd ON exd.day = a0.day),
 p AS (
   SELECT g.day, 'page_type=' || coalesce(m.page_type, rsg.guess_page_type(regexp_replace(g.page, '^https?://[^/]+', ''))) dims,
-         sum(clicks) cl, sum(impressions) im,
-         sum(position * impressions) / nullif(sum(impressions), 0) pos
-  FROM rsg.gsc_page_day g LEFT JOIN rsg.page_type_map m ON m.url_path = regexp_replace(g.page, '^https?://[^/]+', '')
+         sum(g.clicks) cl, sum(g.impressions - coalesce(ex.im, 0)) im,
+         sum(g.position * g.impressions - coalesce(ex.pw, 0)) pw
+  FROM rsg.gsc_page_day g
+  LEFT JOIN ex ON ex.day = g.day AND ex.page = g.page
+  LEFT JOIN rsg.page_type_map m ON m.url_path = regexp_replace(g.page, '^https?://[^/]+', '')
   GROUP BY 1, 2)
 SELECT day, metric, dims, val, n FROM (SELECT * FROM a UNION ALL SELECT * FROM p) u,
   LATERAL (VALUES ('clicks', cl::numeric, NULL::int), ('impressions', im::numeric, NULL::int),
-                  ('position', pos::numeric, im::int), ('ctr', cl::numeric / nullif(im, 0), im::int)) v(metric, val, n)
+                  ('position', (pw / nullif(im, 0))::numeric, im::int), ('ctr', cl::numeric / nullif(im, 0), im::int)) v(metric, val, n)
 WHERE val IS NOT NULL
-"""
+""".replace("__EXCLUDE__", _gsc_exclude_values())
 
 # ---------------------------------------------------------------- 5. flags
 LOWER_IS_BETTER = {"lcp_p75", "inp_p75", "cls_p75", "ttfb_p75", "js_errors", "js_error_issues", "js_errors_other", "position", "bot_share"}
@@ -278,7 +305,8 @@ def flags_for(cur, source, as_of, valid_days):
             if day in pts:
                 v, n = pts[day]
                 return (v * n, n) if m in RATES else (v, n)
-            if day in valid_days and m not in RATES and m not in LEVELS:
+            # Search Console impressions missing on a loaded day = left out (GSC_EXCLUDE), not zero
+            if day in valid_days and m not in RATES and m not in LEVELS and not (source == "gsc" and m == "impressions"):
                 return (0.0, None)
             return None
         for win, span in (("1d", 1), ("7d", 7)):

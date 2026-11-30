@@ -22,8 +22,6 @@ WORKFLOW_ID = "rsgReviewInsert1"
 ERROR_WORKFLOW = "3HbWqPZ49CYRfOHw"  # RSG — Error Notifier
 AIRTABLE_CRED = {"airtableTokenApi": {"id": "4oQJXi2Yfbu7VWsD", "name": "Airtable Personal Access Token account"}}
 WP_CRED = {"httpBasicAuth": {"id": "2rc23hiXxgr0E9qT", "name": "RSG WordPress (ruggero)"}}
-# Make connector plugin key (header iwc-api-key), same on live and staging. Only for fields.json -> make_extras meta.
-MAKE_KEY_CRED = {"httpHeaderAuth": {"id": "rsgWpMakeKey0001", "name": "RSG WordPress Make connector key"}}
 
 TARGETS = {
     "staging": {"wp": "https://jfx92wmcr3-staging.onrocket.site", "pick": "test"},
@@ -109,6 +107,8 @@ for (const r of recs) {
     if (v === undefined) continue;
     if (f.post) body[f.post] = v; else meta[f.meta] = v;
   }
+  // Plain meta (fields.json make_extras): registered for REST in rsg-core since 30 Nov 2026, sent with the draft
+  if (Object.keys(meta).length) body.meta = meta;
   out.push({ json: {
     record_id: r.id, type, post_type: T.post_type, path: T.path, title,
     shoe: txt(fl[A.shoe]), reviewer,
@@ -229,14 +229,6 @@ def build(target, test_record=None):
         node("Report problems", "n8n-nodes-base.code", 2, [1320, 320], {"jsCode": PROBLEMS_JS}),
         wp_http("Create draft", [1320, 100], "POST", "={{ $('Settings').first().json.wp }}/wp-json/wp/v2/{{ $json.post_type }}",
                 sendBody=True, specifyBody="json", jsonBody="={{ JSON.stringify($json.body) }}"),
-        node("Make extras (temporary)", "n8n-nodes-base.httpRequest", 4.2, [1430, 100], {
-            "method": "POST",
-            "url": "={{ $('Settings').first().json.wp }}/wp-json/wp/v2/{{ $('Build drafts').item.json.post_type }}/{{ $json.id }}",
-            "authentication": "genericCredentialType", "genericAuthType": "httpHeaderAuth",
-            "sendBody": True, "specifyBody": "json",
-            "jsonBody": "={{ JSON.stringify({ meta: $('Build drafts').item.json.meta }) }}",
-            "options": {}}, credentials=MAKE_KEY_CRED,
-            notes="Writes the plain meta Make wrote (fields.json make_extras) through the Make connector plugin. Remove when make_extras has no meta left."),
         airtable_http("Write ID to Airtable", [1540, 100], "PATCH",
                       "=" + at + "/{{ $('Build drafts').item.json.record_id }}",
                       body="={{ JSON.stringify({ fields: !$('Settings').first().json.write_airtable ? {} : { '" + A["wordpress_id"] + "': $('Create draft').item.json.id, '" + A["wordpress_link"]
@@ -267,7 +259,7 @@ def build(target, test_record=None):
                       body="={{ JSON.stringify({ fields: !$('Settings').first().json.write_airtable ? {} : { '" + A["status"] + "': '" + fields["status_done"] + "' } }) }}"),
     ]
     chain = ["Settings", "Get WordPress users", "Get ready reviews", "Build drafts", "OK to insert?", "Create draft",
-             "Make extras (temporary)", "Write ID to Airtable", "One item per image", "Download image", "Upload image",
+             "Write ID to Airtable", "One item per image", "Download image", "Upload image",
              "One item per review", "Set gallery", "Mark In Wordpress"]
     conns = {a: {"main": [[{"node": b, "type": "main", "index": 0}]]} for a, b in zip(chain, chain[1:])}
     conns["OK to insert?"]["main"].append([{"node": "Report problems", "type": "main", "index": 0}])
