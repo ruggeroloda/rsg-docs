@@ -50,3 +50,8 @@ Files: `data-drops/raptive/` (uploads 24 Nov). **From 28 Nov (Ruggero): no more 
 | Homepage | 0.51 | 1 % | 0.54 imps/view |
 
 Caveats: 6 days; "before" Raptive page views include early-November bots (per-view gains look a bit high); season ~+11 %; Below Post removal + mobile one-ad-per-screen (13 Nov) also lower ads per view. Homepage sticky footer estimate: ~350 human views/day × 1.0–1.7 footer imps × ~$1.45 CPM ≈ $15–25/month (left out of the Raptive mail).
+
+## Old logs vs Umami, 17–30 Nov (read 30 Nov; replaces the "surplus faded" note above)
+- **Shop clicks agree within 1–3 % a day**, Black Friday included (old log / Umami: 17 Nov 116/116, 22 Nov 220/223, 27 Nov 314/314, 28 Nov 301/303, 29 Nov 215/219, 30 Nov to 21:00 UTC 240/244; US 27 Nov 210/208).
+- **Views:** the old log has ~1,500–2,000 more US views a day (25 Nov: 4,294 vs 2,623 in Umami; 3,777 of those were single-view visits) = automated browsers Umami drops before sending. **Correction:** on 24 Nov this doc said the US surplus faded 23–24 Nov; that was read from a few morning hours, the full days show it is still there. Outside the US the old log is 10–35 % lower (e.g. GB 616 vs 700 on 25 Nov; country lookup failed on ~4 % of views).
+- Decision (Ruggero 30 Nov): old click log off; view log kept for the DFS country check and the edge-share measurement, then a 10 % sample (ROADMAP).
