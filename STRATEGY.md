@@ -35,13 +35,13 @@ The goals are per page. Traffic (publishing) is tracked beside them on the last 
 1. **Publishing plan and tester** (traffic; rank on "[shoe] review" searches): who tests, how many reviews a month (`content/SHOE-LIST-2026-11-20.md`, ROADMAP #16). The only step that brings traffic; it waits for a person, not for data.
 2. **Revenue report, simple version first**: Raptive per page + shop clicks per page × earnings per click per network → revenue per 1,000 views by page type. The exact per-page affiliate join (Amazon tags, networks' sub-IDs) comes after the sub-ID checks.
 3. **One mail to Raptive**: ads next to the answer block, sticky sidebar on old reviews, homepage sticky ad (ROADMAP ~24–25 Nov).
-4. **8 Dec: read the section baseline** against the goals (verdict box vs no box; where onward clicks come from), then which page proposals serve which goal (`content/ENGAGEMENT-READ-2026-11-21.md`, "Ruggero's answers"). "Compare it with" on reviews runs as a test in its own chat (ROADMAP).
+4. **9 Dec: read the section baseline (2–8 Dec; moved by Ruggero 1 Dec after the 1 Dec go-lives)** against the goals (verdict box vs no box; where onward clicks come from), then which page proposals serve which goal (`content/ENGAGEMENT-READ-2026-11-21.md`, "Ruggero's answers"). "Compare it with" on reviews runs as a test in its own chat (ROADMAP).
 
 Why this order: ads are about $1,100 a month (163.7k views × page RPM 6.8, `ads/BASELINE-2026-11.md`); +30 % revenue per 1,000 views is about +$330 a month against a target of 5k. Page changes alone do not get there; publishing is slow too (3 reviews a month ≈ +20k Google visits a month after a year) but it is the lever that adds up.
 
 ## Change log
 | Date | Change | Goal | Expected | Result (read on) | Keep / revert |
 |---|---|---|---|---|---|
-| 22 Nov 2026 | Section tracking live (`section_seen`, `next_click`, `jump_click`) | measures 1–3 | baseline 1–7 Dec | 8 Dec | — |
-| 22 Nov 2026 | `page_left` live (where readers are when they leave; their last action) | measures 1–3 | read with the 1–7 Dec baseline | 8 Dec | — |
+| 22 Nov 2026 | Section tracking live (`section_seen`, `next_click`, `jump_click`) | measures 1–3 | baseline 2–8 Dec | 9 Dec | — |
+| 22 Nov 2026 | `page_left` live (where readers are when they leave; their last action) | measures 1–3 | read with the 2–8 Dec baseline | 9 Dec | — |
 | 22 Nov 2026 | "Head to head" block on the 10 most viewed reviews, 50/50 test | 2 + 3 | more reviews → comparison, more 2-page visits, shop clicks not lower | 8 Dec | — |

@@ -26,7 +26,7 @@ _Written 25 Nov 2026, 23:15, after the Fable review and Ruggero's answers. **Liv
 6. **Airtable (Running Shoes):** fields Surface, Category, Stability; fill the 14 shoes to assign; hide "Shoe Category" (do not delete).
 7. **n8n review flow** (after the 1 Dec switch, staging first): read Surface / Category / Stability and send the terms to WordPress.
 8. **Baseline, before go-live:** Search Console clicks per group from the review (brand × type 2,460; old tags 813; cushioning 152, 90 days to 22 Nov), the three query groups (minimalist, lightweight / lightest, motion control), listing → review clicks and menu clicks in Umami.
-9. **Go-live 8–10 Dec, on "deploy to live" only:** table copy on live, terms script, theme deploy, purge the whole cache (every review's label and "similar shoes" change), `rsg.change_log` row, `STRATEGY.md` change-log row (goal 3), read after 4 weeks.
+9. **Go-live 9–10 Dec (after the 9 Dec baseline read; moved 1 Dec), on "deploy to live" only:** table copy on live, terms script, theme deploy, purge the whole cache (every review's label and "similar shoes" change), `rsg.change_log` row, `STRATEGY.md` change-log row (goal 3), read after 4 weeks.
 
 ## Not checked by the review (check during the build)
 `rsg-schema.php`, mega menu and homepage tile code, site search routing for type words, links to `/reviews/all/cushioning/` inside article text (database search on staging).

@@ -23,7 +23,7 @@ Monitoring: healthchecks.io `rsg-umami` (Umami up, tracker public, dashboard pri
 - Switches: `?rsg-notrack=1` (this browser never tracked; `=0` undoes); `?rsg-rec=1` (record this session, tests).
 - Tables: `website_event` (event_type 1 = page view, 2 = custom event, 5 = Web Vitals; `tag` = page type), `event_data`, `session`, `heatmap_event`, `error_event`/`error_issue`. Funnels saved in Umami's `report` table (Shoe Finder, reviews and comparisons price seen → shop click).
 - Pitfalls: Umami reads client IP headers before X-Forwarded-For, so it runs with `CLIENT_IP_HEADER=x-real-ip` + `SKIP_LOCATION_HEADERS=1`; an NPM regex `{n}` quantifier must be quoted; WP Rocket must not minify the tracker. **Upgrades:** backup first, pin the version, read the release notes, check the tracker/recorder paths still match the NPM config.
-- Our old view/click logs (`newguru_wp_rsg_views`, `_clicks`, Rocket.net) run in parallel until ~30 Nov.
+- Old logs (Rocket.net): click log off since 1 Dec (`newguru_wp_rsg_clicks` frozen); view log `newguru_wp_rsg_views` on until the edge-share measurement, then a 10 % sample.
 
 ## Search Console
 - Property `sc-domain:runningshoesguru.com`, service account `rsg-search-console@quickstart-1593179204049.iam.gserviceaccount.com` (key `_private/gsc-service-account.json` → rsgmedia `~/gsc/secrets/`). History from 1 Jul 2025.
@@ -75,7 +75,7 @@ Source `../hosting/hetzner/metrics/notebook.sql`; `rsg_analyst` may INSERT/UPDAT
 - Privacy policy (page 1409, `/privacy-policy/`, source `privacy-policy-2026-11-16.html`): Umami, GA4, price boxes, affiliate links, Raptive, newsletter/Shoe Finder, contact, comments, rights; opt-out `/?rsg-notrack=1`. Retention 3 years: Umami by the monthly job; our view/click logs: to build before Nov 2029.
 
 ## Open
-1. Compare Umami vs the old view/click logs vs GA4 (to ~30 Nov), then switch the old logs off or sample them (the view log also serves DFS country checks).
+1. View log: after the edge-share measurement, sample it at 10 % + retention (click log off 1 Dec; comparison in `STATS-READ-2026-11-24.md`).
 2. Bots: check the human share against GA4 during the parallel run; CN/SG/HK visits with normal screens and > 0 s (~165/day, 0 clicks) are still counted human: a country rule if they matter.
 3. Events not built: email sign-ups site-wide, internal link clicks.
 4. Raise the heatmap share if phone INP holds.

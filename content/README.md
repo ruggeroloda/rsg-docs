@@ -5,7 +5,7 @@ _Last updated 2026-11-27. Current state; the day-by-day history is in `../DECISI
 ## Where each piece of content work stands
 | Piece | State (26 Nov) | Doc |
 |---|---|---|
-| Shoe categories (new scheme, URLs, 1,359 reviews mapped) | Built on staging; n8n step after 1 Dec; live 8–10 Dec | `categories-2026-11-25/` (`PLAN.md`, `BRIEF-BUILD.md`, `REVIEW-FABLE.md`) |
+| Shoe categories (new scheme, URLs, 1,359 reviews mapped) | Built on staging; n8n step now; live 9–10 Dec (after the 9 Dec baseline read) | `categories-2026-11-25/` (`PLAN.md`, `BRIEF-BUILD.md`, `REVIEW-FABLE.md`) |
 | Brand names ASICS + HOKA | Plan agreed; staging after 1 Dec | `brand-names-2026-11-25/PLAN.md` |
 | Review process (intake → publish) | Direction agreed: Airtable stays, one form, one n8n flow; switch from Make Tue 1 Dec | `REVIEW-PROCESS-2026-11-25.md`, `BRIEF-REVIEW-FLOW-N8N-2026-11-25.md`, `../automations/review-flow/README.md` |
 | Review format (what a review is) | Independent view written; **six decisions open (Ruggero)**; nothing live on reviews before the 8 Dec read | `REVIEW-FORMAT-2026-11-22.md` |

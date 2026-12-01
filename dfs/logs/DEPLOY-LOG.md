@@ -2,6 +2,24 @@
 
 One entry per change to rsg-dfs, the test bench or the DFS parts of WordPress: date/time UTC, what, why (who asked), commit, checks, rollback. Earlier: `DEPLOY-LOG-STEP6.md`, `DEPLOY-LOG-STEP7.md` (incl. 11 Nov shoe-list sync).
 
+## Old click log off LIVE — 1 Dec 2026 12:35 UTC (Ruggero: "deploy to live step 3")
+- Why: Ruggero 30 Nov (old click log and Umami `shop_click` agree within 1–3 % a day; `analytics/STATS-READ-2026-11-24.md`).
+- Code: mu-plugin `rsg-dfs-clicks.php` 1.4.0 (`21d848a`: `/click` answers 204 after the origin check and stores nothing; footer link script hook commented out); theme `0d97197` (`js/rsg-dfs.js` without `logClick`). Staging first 12:31 (combo overwritten with `--force`), checks: no footer script, no click beacon, `/click` 204 with 835 rows unchanged, `/view` stored, Umami `shop_click` fires (headless, beacons intercepted).
+- Live: `wp-content/rsg-dfs-clicks.php.bak-20261201` (1.3.0) then 1.4.0 copied; theme `live-20261201-123522`; same checks on live (beacons intercepted, nothing sent): pass. `newguru_wp_rsg_clicks` 3,658 rows, last 12:26:47 UTC. Staging back to combo `436b3da`. Change log 173 (deploy) + 174.
+- Rollback: copy the `.bak-20261201` back to `mu-plugins/rsg-dfs-clicks.php` + deploy tag `live-20261201-122039`.
+
+## SportsShoes UK LIVE — 1 Dec 2026 12:20–12:30 UTC (Ruggero: "deploy to live")
+- Logo: SportsShoes header wordmark from sportsshoes.com (white webp inverted to black), source `tools/logos/sportsshoes.png` + optical tool (`4770ea7`); theme `26534dd` (image only) staging 12:14 → live 12:20 (`live-20261201-122039`); staging back to combo `c466304` (categories + main) 12:21.
+- Test bench first (12:00): fresh download ok, 104,115 rows → 9,089 offers, 136 shoes (27 Nov: 9,411 / 138).
+- Production: idle (Puma UK 12:20 done, next Pace AU 12:40); `.env.bak-20261201-ss`, DB `/data/dfs.sqlite.bak-20261201-ss` (backup API); `PARTNERIZE_SS_GB_URL` copied from the test bench (md5 equal); `sportsshoes-gb` fast-forwarded into `main` (`4770ea7`), `git pull` + `compose up -d --build` (in `app/docker`); `merchant_logos` SportsShoes → live URL `?v=20261201`; feed row seeded; `jobs import ss_gb` (same counts as the bench) → build (334 shoes with offers, 136 changed) → push 12:24–12:29 (140 pushed, purge done).
+- Live check: GB boxes 250 shoe × gender (was 71), SportsShoes in 231, cheapest in 211; Rebel v5 page has the logo and `prf.hn/click/camref:1011l3Dg4v/.../pubref:{s}/`; test click `pubref:49082-claudetest-GB` → sportsshoes.com (clickref `1100lDJw3wbm`), to confirm in Partnerize reporting. Change log 172.
+- Rollback: `UPDATE feeds SET enabled=0 WHERE feed='ss_gb'` + `python -m dfs.jobs build prices` + push; `.env.bak-20261201-ss`; DB backup above; code `git checkout 4123b73` + compose.
+
+## US list prices (8 raises + 6 text notes) LIVE — 1 Dec 2026 11:58 UTC (Ruggero: "deploy to live")
+- What: `rrp_us` on live = staging for Bondi 9 175, Clifton 10 155, Vaporfly 4 270, Cloudsurfer Trail 169.95, Cloudvista 2 160, Omni 22 150, Peregrine 15 145, Aero Burst 155; intro notes on the 6 (not Cloudsurfer Trail, Peregrine 15). Staging's "HOKA Bondi 9" title left out (ASICS/HOKA, held to 9–10 Dec). `post_modified` unchanged; `rsg_content_modified` moved to 1 Dec on the 6 with a note (real text change).
+- How: field-by-field compare live vs staging (staging URLs normalised) on Rocket `~/lp-20261201/` (`cmp.py`, `plan.json`, `apply.py`); `wp post meta update`. After: compare shows only the title left; pages (cache MISS) show the notes; price boxes keep the old list price until the 01:30 UTC sync + 02:45 push on 2 Dec.
+- Backup: `~/lp-20261201/backup-live-postmeta-8.sql` (all postmeta of the 8 posts). Rollback: import it (`wp db query < …` after deleting those posts' rows) or `wp post meta update` the old values (Bondi 170, Clifton 149.95, Vaporfly 260, Cloudsurfer 159.95, Cloudvista 149.95, Omni 139.95, Peregrine 139.95, Aero Burst 139.95).
+
 ## Road Runner Sports US + New Balance DE/IT/GB LIVE — 26 Nov 2026 11:14–11:19 UTC (Ruggero: "deploy to live")
 - Why: Ruggero joined both on Impact 26 Nov (RRS 6 %, NB EMEA 4 %: go live, renegotiate if they convert). Catalogues: RRS 21672 "Impact 2025"; NB EMEA 22754 DE Standard, 22767 IT Running, 22752 UK Standard. Not on the FTP yet (checked 09:56, 10:03, 10:57 UTC), so the files came from Impact's browser download ("Impact Standardized Format") into `data-drops/`.
 - Code `8304ff0` (rrs_us, nb_de, nb_it), `8091e35` (nb_gb; name cut at ", size" because NB UK writes "Narrow" after the size on women's standard B, which the global width rule refused), `4123b73` (logo tool names list: mec, road-runner-sports). Branch `impact-rrs-nb-emea` fast-forwarded into `main`.
