@@ -1,11 +1,11 @@
 # Automations — runbook (n8n, Make, WordPress API)
 
-_Current state only. Checked 11 Nov 2026 (n8n database read-only, Make via its API); re-checked 12 Nov (n8n 3 active / 33 inactive; Make 35 scenarios, the same 5 active); 25 Nov: review insert flow built in n8n (inactive), Airtable automations checked. Update in the same session as any change. Plan/history: `archive/HANDOVER-2026-11-05.md`, `make-migration/README.md` (March 2026 plan, to scale down)._
+_Current state only. Checked 11 Nov 2026 (n8n database read-only, Make via its API); re-checked 12 Nov (n8n 3 active / 33 inactive; Make 35 scenarios, the same 5 active); 25 Nov: review insert flow built in n8n (inactive), Airtable automations checked; 1 Dec: review inserts switched from Make to n8n. Update in the same session as any change. Plan/history: `archive/HANDOVER-2026-11-05.md`, `make-migration/README.md` (March 2026 plan, to scale down)._
 
 ## Platforms
 | Platform | Where | Cost | State |
 |---|---|---|---|
-| **n8n (self-hosted)** | rsgmedia, https://n8n.rsgmedia.info, 2.46.6 pinned (`../hosting/hetzner/RUNBOOK.md`) | in the server's €20 | 3 active workflows |
+| **n8n (self-hosted)** | rsgmedia, https://n8n.rsgmedia.info, 2.46.6 pinned (`../hosting/hetzner/RUNBOOK.md`) | in the server's €20 | 4 active workflows (review insert since 1 Dec) |
 | **n8n Cloud** (Starter) | n8n.io | €24/mo + VAT | Runs only the bank import. Cancel once that runs on the self-hosted n8n (ROADMAP "Bank import") |
 | **Make** | org RSGMEDIA, eu1.make.com, Core (10k operations/mo, 15-min minimum interval) | ~$10/mo | 5 active scenarios; accounting scenarios inactive, run by hand for taxes |
 
@@ -13,12 +13,12 @@ _Current state only. Checked 11 Nov 2026 (n8n database read-only, Make via its A
 - **Life — GCal to Airtable Events Sync** (personal, hourly; last run 11 Nov).
 - **RSG — Clear Old Review Images (Airtable Nodes)** (scheduled; last run 1 Nov).
 - **RSG — Error Notifier** (error workflow).
-- **RSG — Review Insert (Airtable to WordPress)** (`rsgReviewInsert1`, built 25 Nov, **inactive**, staging version): replaces the three Make inserts once Ruggero says "deploy to live" (planned Tue 1 Dec). Generated from `review-flow/fields.json`; how it works, how to test and run it: `review-flow/README.md`. Credentials: Airtable PAT `4oQJXi2Yfbu7VWsD`, WordPress app password `2rc23hiXxgr0E9qT` (same password on live and staging). Since 30 Nov it no longer uses the Make connector key: the SEO meta goes with the draft through REST, and the first Stock Image becomes the professional image (cut-out). Both need theme branch `rest-review-meta` on live first (staging since 30 Nov).
+- **RSG — Review Insert (Airtable to WordPress)** (`rsgReviewInsert1`): **active on live since 1 Dec 2026 11:40 UTC** (Ruggero "deploy to live"): every 3 h, "Ready to Publish" reviews → WordPress drafts on www.runningshoesguru.com. Generated from `review-flow/fields.json` (`workflow-live.json`; `workflow-staging.json` for tests); how it works, how to test and run it: `review-flow/README.md`. Credentials: Airtable PAT `4oQJXi2Yfbu7VWsD`, WordPress app password `2rc23hiXxgr0E9qT` (SEO meta through REST since 30 Nov; the Make connector key credential `rsgWpMakeKey0001` is no longer used). Activation by CLI (`n8n publish:workflow --id=…`) only takes effect after `docker compose restart n8n`.
 - Inactive (33 on 12 Nov): "RSG — Full Import" (the bank import copy, never run), outgoing-invoice v1–v4 + "(Final)" + "[OLD]", invoices stage 1 ×2, 2 inactive copies of "Clear Old Review Images", "My workflow", archive-marketing-emails ×2, auto-assign clients, save review pictures to Dropbox, LifeOS ×2, 15 Stargrid workflows (posting/QA, off).
 
 ## Make — scenarios
 Active (every 3 h unless noted):
-- **Insert Road Shoe** (637210), **Insert Trail Shoe** (718279), **Insert Training Shoe** (1664888): Airtable → WordPress drafts through the Make connector plugin (raw meta, no field references). Replaced by the n8n flow above at the switch (Make scenarios then off, kept a month).
+- **Insert Road Shoe** (637210), **Insert Trail Shoe** (718279), **Insert Training Shoe** (1664888): **inactive since 1 Dec 2026** (replaced by the n8n flow above); kept as a fallback until ~1 Jan, then delete. Fallback = n8n flow off (`unpublish:workflow` + restart) and these three on.
 - **New Review → Save Pictures on DropBox** (633722).
 - **New Comparison to Facebook and Twitter** (2191850, every 6 h, via Buffer).
 
@@ -34,7 +34,7 @@ New shoe models, stock photos and specs into Airtable "Running Shoes": two Pytho
 ## WordPress API for automations
 - Every field of every post under `acf` on `/wp-json/wp/v2/<type>/<id>` (reviews road/trail/training/gps, legacy review/gps, comparisons, guides, top lists, posts, pages, users, shoe families). Stored values by default; `?acf_format=standard` for formatted ones; `<name>_source` = label/type/formatted value.
 - Writing: `{"acf": {"vote": 8, "pros": [{"pro_line": "…"}]}}` in a create/update call stores values with their field references (no wp-admin save needed; confirmed on staging drafts 25 Nov). Every `acf` write on a review must include `ds_query` (required field, may be empty). The review `gallery` takes at most 19 pictures. Review post types ignore `content` and `excerpt` (no editor/excerpt support).
-- Plain meta `title`, `description`, `keywords` on reviews are read by the theme's own SEO module (`includes/plugins/seo.php`: page title, meta description); REST can't write them (not registered), so the n8n flow writes them through the Make connector plugin.
+- Plain meta `title`, `description`, `keywords` on reviews are read by the theme's own SEO module (`includes/plugins/seo.php`: page title, meta description); registered for REST in rsg-core (`inc/content-model.php`, live 1 Dec), so the n8n flow writes them in the draft's `meta` object.
 - Drafts need the API login (Make connects through the `integromat-connector` plugin). The old `custom_fields` block is gone: a revived old scenario must read `acf.x` instead of `custom_fields.x`.
 - Price data for a review is DFS-owned (`_rsg_prices`, written only by the DFS): don't touch it from automations.
 
@@ -50,6 +50,6 @@ Statement files (ABN AMRO, ICS, PayPal) are downloaded by Ruggero, uploaded to t
 ## Open
 1. Bank import move → cancel n8n Cloud (ROADMAP "Bank import").
 2. Clean the self-hosted n8n of duplicates/old versions (invoice v1–v4, duplicate "Clear Old Review Images", "My workflow") once the real ones are known.
-3. Review inserts: switch Make → n8n (ROADMAP, needs "deploy to live": theme branch `rest-review-meta` live first, then the flow). After the switch: remove the Make connector plugin (integromat-connector) once no Make scenario uses it.
+3. Review inserts: switched to n8n 1 Dec. Next: watch the first real insert; delete the three Make insert scenarios ~1 Jan; remove the Make connector plugin (integromat-connector) once no Make scenario uses it (the Dropbox photo scenario 633722 doesn't; check the comparison→Buffer one); the brief's step 5.
 4. Port the accounting scenarios, then cancel Make.
 5. "RSG — Error Notifier" has its Resend API key written in the node: move it to an n8n credential and rotate it (ROADMAP "Rotate exposed keys").
