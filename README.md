@@ -9,7 +9,7 @@ _Last updated 2026-12-01 (freeze released: US list prices, SportsShoes UK, old c
 ## Workstreams
 | Workstream | Runbook (current state) | State (26 Nov) |
 |---|---|---|
-| Price engine (DFS) | `dfs/RUNBOOK.md` | Live on rsg-dfs since 10 Nov: 32 feeds, 11 countries, 334 reviews with offers. Newest: SportsShoes UK (1 Dec; UK boxes 71 → 250). Old click log off 1 Dec (Umami counts clicks; view log on). Open: retire the old Linode (Phase F), outdated US list prices |
+| Price engine (DFS) | `dfs/RUNBOOK.md` | Live on rsg-dfs since 10 Nov: 32 feeds, 11 countries, 334 reviews with offers. Newest: SportsShoes UK (1 Dec; UK boxes 71 → 250). Old click log off 1 Dec (Umami counts clicks; view log on). Open: retire the old Linode (Phase F) |
 | WordPress site + theme | `theme/RUNBOOK.md` | Reskin live since 15 Nov; live = theme `0d97197` (1 Dec: `rest-review-meta`, purge of older reviews on publish, SportsShoes logo, old click beacon removed; US list prices raised on 8 reviews). Staging `436b3da` = `categories` (live 9–10 Dec) + `main`; staging database also has the ASICS/HOKA spelling (live with categories). Baseline week 2–8 Dec: no layout change on reviews, comparisons, lists |
 | Hosting, backups, DNS | `hosting/RUNBOOK.md` | Rocket.net Business (paid to 24 Nov 2027), new server since 24 Nov; weekly WordPress backup to Drive fixed 24 Nov; Redis crash 25 Nov (ticket parked); **outage 27 Nov from 05:31 UTC** (521 on uncached requests, stalls back on the new server), ticket sent |
 | rsgmedia server (n8n, Stargrid) | `hosting/hetzner/RUNBOOK.md` | Hardened, backed up; also the DFS test bench and the analyst database |
