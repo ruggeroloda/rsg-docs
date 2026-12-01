@@ -17,7 +17,7 @@ _Last updated 2026-12-01 (freeze released: US list prices, SportsShoes UK, old c
 | Email | `email/RUNBOOK.md` | MailerLite drafts and groups by API (Claude never sends). Black Friday: email 1 24 Nov (US); 27 Nov AU, GB, US A + B (Sat) to country groups BF2026 – USA/UK/AU; Cyber Monday 30 Nov (US, sent 14:15, no Zappos); next: results per sub-ID, then list cleanup → platform decision |
 | Content | `content/README.md` | Shoe categories on staging (live 9–10 Dec, with ASICS/HOKA); review flow agreed (Airtable + one n8n flow); review format waits for Ruggero's six decisions; reviewer photo guide on staging; Kristin back (27 Nov, 4 shoes offered 30 Nov); 14 shoes to assign; old-article prune dropped (30 Nov) |
 | Costs | `costs/COSTS.md` | Register |
-| Analytics + analyst | `analytics/README.md` | Umami since 16 Nov; revenue data in `rsg` (Raptive daily, CJ, Rakuten, Awin, Impact, Amazon; Commission Factory + AvantLink since 27 Nov); earnings dashboard https://earnings.rsgmedia.info (Amazon US by day since 1 Dec: history 1 Jan 2025 on, weekly paste of the Earnings page); GA4 + Search Console history; baseline + "head to head" test read 8 Dec |
+| Analytics + analyst | `analytics/README.md` | Umami since 16 Nov; revenue data in `rsg` (Raptive daily, CJ, Rakuten, Awin, Impact, Amazon; Commission Factory + AvantLink since 27 Nov); earnings dashboard https://earnings.rsgmedia.info (Amazon US by day since 1 Dec: history 1 Jan 2025 on, weekly paste of the Earnings page); GA4 + Search Console history; "head to head" test read 8 Dec, section baseline (2–8 Dec) read 9 Dec |
 
 ## Servers
 | Server | Runs | Access |
