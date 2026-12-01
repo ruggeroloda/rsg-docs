@@ -29,6 +29,7 @@ Monitoring: healthchecks.io `rsg-umami` (Umami up, tracker public, dashboard pri
 - Property `sc-domain:runningshoesguru.com`, service account `rsg-search-console@quickstart-1593179204049.iam.gserviceaccount.com` (key `_private/gsc-service-account.json` → rsgmedia `~/gsc/secrets/`). History from 1 Jul 2025.
 - Tables (`rsg`): `gsc_page_day` (page, **complete**), `gsc_country_day` (country × device, complete), `gsc_page_country_day` and `gsc_query_day` (**partial**: Google drops ~40 % of clicks once page is combined with another dimension: shares only, never totals), `gsc_day_revision` (do "final" days change?), `gsc_load_log`.
 - Delay: the flags use a Search Console day only once it is ≥ 4 days old; Umami search visits are the early signal.
+- Not loaded, read ad hoc through the API with the same key (run a script in the `rsg-gsc:1` image): search appearance (product snippets, review snippets; filter first, then group by page or date), URL inspection (rich results per URL), search types image / discover / news. Used in `SEARCH-READ-2026-12-01.md`.
 
 ## GA4 history (the only history before 16 Nov 2026)
 - Property 250633127 (Amsterdam days), real data 3 Feb 2023 – today, hosts www + bare domain only. Same service account (Viewer). Loader image `rsg-ga4:1`: `docker run --rm --network internal --env-file ~/ga4/.env -v /home/ruggero/gsc/secrets:/secrets:ro rsg-ga4:1 [2026-11 2026-12]`.

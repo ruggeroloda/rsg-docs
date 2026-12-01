@@ -200,3 +200,4 @@ Dated, one line each, in date order (newest at the bottom). A line that was late
 - 2026-12-01 — **US list prices live** (8 raises + 6 notes; Ruggero "deploy to live") 11:58 UTC; HOKA title held. `dfs/logs/DEPLOY-LOG.md`.
 - 2026-12-01 — **SportsShoes UK live** with its logo (Ruggero: "find the logo", "deploy to live") 12:29 UTC: UK boxes 71 → 250. `dfs/logs/DEPLOY-LOG.md`.
 - 2026-12-01 — **Old click log off live** (Ruggero "deploy to live step 3") 12:35 UTC: mu-plugin `rsg-dfs-clicks` 1.4.0 + theme `0d97197`; view log on. `dfs/RUNBOOK.md`.
+- 2026-12-01 — **Comparison stars: wait for the baseline read, then a split test** (Ruggero): no change on reviews/comparisons/lists before the read; after it, our review score in the comparison's shoe data on half of the comparisons without stars, other half untouched, ~2 weeks. Why: `analytics/SEARCH-READ-2026-12-01.md`.
