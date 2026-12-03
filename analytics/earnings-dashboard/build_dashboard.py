@@ -46,7 +46,7 @@ CLICK_MAP = {
     'Pace Athletic': ('commission_factory', 'Pace Athletic'),
 }
 AMAZON_US_CLICKS = {'Amazon', 'Amazon search US', 'amazon.com'}   # counted by Amazon's own report instead
-NO_SOURCE = {'Amazon search UK': 'Amazon UK', 'amazon.co.uk': 'Amazon UK', 'Amazon search DE': 'Amazon DE',
+NO_SOURCE = {'Amazon search UK': 'Amazon UK', 'Amazon product UK': 'Amazon UK', 'amazon.co.uk': 'Amazon UK', 'Amazon search DE': 'Amazon DE',
              'Amazon search CA': 'Amazon CA', 'amazon.ca': 'Amazon CA', 'runningwarehouse.com': 'Running Warehouse'}
 
 def map_click(m, country):
