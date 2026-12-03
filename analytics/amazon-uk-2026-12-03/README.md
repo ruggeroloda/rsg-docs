@@ -26,6 +26,10 @@
 - Full 30 days: ~2 Jan 2027. Inside the 2–8 Dec section baseline week: only UK Amazon link targets changed, no layout change.
 - Undo: empty the array in `includes/amazon-uk-asins.php` (or revert `e68a150`) → search links everywhere.
 
+## First look (3 Dec, evening)
+- Product links fire (2 `Amazon product UK` clicks on day 1, 0 search). **Volume fell:** Amazon UK clicks ~14/day 19–30 Nov → 6, 9, 2 on 1–3 Dec: SportsShoes (live 1 Dec) now has a price for many UK shoes, and the Amazon link only shows where no UK shop has one. At 60–200 UK Amazon clicks a month, 10 sales needs 5–15 % conversion: the API target is now unlikely.
+- Ruggero 3 Dec: keep it as is (shops first, Amazon UK only without a local offer). Compare Amazon UK vs SportsShoes commission per click (SportsShoes on its approval rate, sales from 1 Dec only) at the ~2 Jan read.
+
 ## Baseline: Amazon UK by day, 24 Aug – 2 Dec 2026 (Ruggero's paste 3 Dec; 27 Aug missing)
 | Month | Clicks | Items ordered | Items per click | Ordered £ | Shipped items | Returned | Fees £ |
 |---|---|---|---|---|---|---|---|

@@ -244,3 +244,14 @@ CREATE TABLE IF NOT EXISTS rsg.avantlink_commission (
   tracking_code text, coupon_code text, item_count int, loaded_at timestamptz NOT NULL DEFAULT now());
 CREATE INDEX IF NOT EXISTS avantlink_commission_txn ON rsg.avantlink_commission (txn_at);
 GRANT SELECT ON rsg.cf_transaction, rsg.avantlink_commission TO rsg_analyst;
+
+-- Partnerize (3 Dec 2026, partnerize_load.py): one row per conversion item, upsert by Partnerize item id. SportsShoes UK, GBP.
+CREATE TABLE IF NOT EXISTS rsg.partnerize_item (
+  item_id text PRIMARY KEY, conversion_id text NOT NULL, campaign_id text, merchant text,
+  status text,                                                  -- pending / approved / rejected
+  item_value numeric(12,2), commission numeric(12,3), quantity int, currency text,
+  sku text, category text, voucher_code text, publisher_reference text, country text, device text,
+  clicked_at timestamp, converted_at timestamp, last_modified timestamp,
+  raw jsonb, loaded_at timestamptz NOT NULL DEFAULT now());
+CREATE INDEX IF NOT EXISTS partnerize_item_converted ON rsg.partnerize_item (converted_at);
+GRANT SELECT ON rsg.partnerize_item TO rsg_analyst;

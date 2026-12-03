@@ -41,3 +41,7 @@ Next (when Ruggero says go): build script reading `rsg.revenue_period` / `revenu
 
 ## Amazon UK product links (3 Dec 2026)
 - `NO_SOURCE` maps the new Umami merchant `Amazon product UK` to "Amazon UK" (Not loaded row), like `Amazon search UK`. Copied to rsgmedia `~/revenue/dashboard/` 3 Dec (backup `build_dashboard.py.bak-20261203`). Test: `../amazon-uk-2026-12-03/README.md`.
+
+## Partnerize / SportsShoes (3 Dec 2026)
+- Source `partnerize` (label Partnerize) added to `NETS`, `LABEL`, `ORDER`; `CLICK_MAP` `SportsShoes` → (`partnerize`, `SportsShoes`). Earnings from `partnerize_load.py` (`../README.md` "Partnerize"). Pending counts until rejected; historically ~1 in 4 items was approved, so treat pending SportsShoes as maybe.
+- Backups on rsgmedia `~/revenue/*.bak-20261203p` (`run_daily.sh`, `schema.sql`, `.env`, `dashboard/build_dashboard.py`). Undo: restore those, `DELETE FROM rsg.revenue_period WHERE source='partnerize'`.

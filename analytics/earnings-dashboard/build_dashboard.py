@@ -25,10 +25,10 @@ Rules (analytics/earnings-dashboard/README.md):
 import sys, json, subprocess, datetime as dt
 from zoneinfo import ZoneInfo
 
-NETS = ['cj', 'awin', 'rakuten', 'impact', 'avantlink', 'commission_factory']
+NETS = ['cj', 'awin', 'rakuten', 'impact', 'avantlink', 'commission_factory', 'partnerize']
 LABEL = {'raptive': 'Raptive', 'amazon_us': 'Amazon US', 'cj': 'CJ', 'awin': 'Awin', 'rakuten': 'Rakuten', 'impact': 'Impact',
-         'avantlink': 'AvantLink', 'commission_factory': 'Commission Factory'}
-ORDER = ['raptive', 'amazon_us', 'cj', 'awin', 'rakuten', 'impact', 'avantlink', 'commission_factory']
+         'avantlink': 'AvantLink', 'commission_factory': 'Commission Factory', 'partnerize': 'Partnerize'}
+ORDER = ['raptive', 'amazon_us', 'cj', 'awin', 'rakuten', 'impact', 'avantlink', 'commission_factory', 'partnerize']
 LIVE_SITE = '31037802-afa8-48d7-9ff0-badf153a16d8'   # Umami website RSG live (staging clicks left out)
 NOT_LOADED = 'Not loaded'
 UMAMI_FROM = dt.date(2026, 11, 16)   # shop_click with merchant exists from 16 Nov 2026 09:18 UTC
@@ -44,6 +44,7 @@ CLICK_MAP = {
     'Road Runner Sports': ('impact', 'Road Runner Sports'), 'adidas AU': ('awin', 'adidas AU'),
     'Running Room': ('avantlink', 'Running Room Canada'), 'MEC': ('avantlink', 'MEC'),
     'Pace Athletic': ('commission_factory', 'Pace Athletic'),
+    'SportsShoes': ('partnerize', 'SportsShoes'),   # 3 Dec 2026: partnerize_load.py
 }
 AMAZON_US_CLICKS = {'Amazon', 'Amazon search US', 'amazon.com'}   # counted by Amazon's own report instead
 NO_SOURCE = {'Amazon search UK': 'Amazon UK', 'Amazon product UK': 'Amazon UK', 'amazon.co.uk': 'Amazon UK', 'Amazon search DE': 'Amazon DE',
