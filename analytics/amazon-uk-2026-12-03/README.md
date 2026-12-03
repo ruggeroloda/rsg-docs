@@ -25,3 +25,13 @@
 - Weekly: Ruggero's Amazon UK summary screenshot (Last 30 days, `runshogur-21`) with the Wednesday Amazon paste; compare with Umami `Amazon product UK` + `Amazon search UK` clicks.
 - Full 30 days: ~2 Jan 2027. Inside the 2–8 Dec section baseline week: only UK Amazon link targets changed, no layout change.
 - Undo: empty the array in `includes/amazon-uk-asins.php` (or revert `e68a150`) → search links everywhere.
+
+## Baseline: Amazon UK by day, 24 Aug – 2 Dec 2026 (Ruggero's paste 3 Dec; 27 Aug missing)
+| Month | Clicks | Items ordered | Items per click | Ordered £ | Shipped items | Returned | Fees £ |
+|---|---|---|---|---|---|---|---|
+| Sep | 251 | 10 | 4.0 % | 47.89 | 10 | 1 | 1.90 |
+| Oct | 239 | 9 | 3.8 % | 210.57 | 9 | 4 | 9.67 |
+| Nov | 408 | 3 | 0.7 % | 18.45 | 2 | 0 | 0.38 |
+- 100 days: 959 clicks, 22 items ordered, 23 shipped, 5 returned, £21.54 fees. Only 3 shoe-sized orders (24 Aug £129.78, 2 Oct £116.11, 7 Oct £70.55 for 2 items, one returned 23 Oct); the rest are £1–16 add-ons.
+- Clicks per day: ~10 until 18 Nov, ~18 from 19 Nov (the 18 Nov "Check price" search links), while orders fell to almost nothing.
+- Rolling 30 days peaked at 16 shipped items (13 net of returns) on 16 Oct: on paper above the 10-sale bar. The DFS only calls the US marketplace, so the UK API was not re-tested then (last seen refused ~5 Sep). Ruggero to check the API page in UK Associates Central when the 30-day count is ≥ 10 again.
