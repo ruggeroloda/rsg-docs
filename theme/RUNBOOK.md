@@ -84,7 +84,7 @@ Design notes per feature are in the docs named; the go-live history is in `archi
 - **Published/updated dates** (`includes/rsg-machine-readable.php`): `rsg_content_modified` + `rsg_content_hash` move only when the text changes (any write path); "Updated" shown only then. Backfill: `wp rsg-content-dates backfill [--dry-run] [--force]`.
 - **Structured data:** `includes/rsg-schema.php` (reviews, comparisons, guides, lists, hubs, About page); one `rsg_schema_person()` with `@id` = author URL + `#person` everywhere; author pages ProfilePage; price = one USD `AggregateOffer`. Profile links: `rsg-core/inc/people.php` (Users → Contact Info). JSON-LD Organization + WebSite on the homepage only.
 - **Machine-readable markup** (`HTML-MACHINE-READABILITY-AUDIT-2026-11-11.md`, `HTML-AUDIT-RESKIN-2026-11-15.md`): one h1, `nav`/`main`/`article`/`aside`, specs and ratings as `<dl>`, comparison as a plain `<table class="rsg-cmp">`.
-- **Redirects:** plugin Simple 301 Redirects (option `301_redirects`, 186 rules since 20 Nov, wildcards on). Every guide-related source answers in one hop.
+- **Redirects:** plugin Simple 301 Redirects (option `301_redirects`, 188 rules on live since 4 Dec, wildcards on; a rule is added with `wp eval` after backing the option up to `~/rsg_deploy_backups/`, staging first). Every guide-related source answers in one hop.
 - **Images:** native lazy-loading + width/height, no JS image loader; attachment guids always through `set_url_scheme(..., 'https')` (guids are stored as `http://`: never print a `->guid` without it). Alt text: section images take the Media Library alt; alt-text test `ALT-TEXT-TEST-2026-11.md`.
 - **Measure CLS/LCP on live, not staging** (staging serves originals): `checks/cwv.py`; baseline `baseline-2026-11-13/`.
 
