@@ -18,7 +18,7 @@ Code: `dfs/app/` = GitHub `ruggeroloda/rsg-dfs` (private). Data: Docker volume `
 ## Shops per country (26 Nov, shoes with an offer)
 | Country | Shops |
 |---|---|
-| US | Amazon 320, Road Runner Sports 88, Zappos 83, Running Warehouse 67, Nike 15, Mizuno 15, Hoka 13, Puma 9, Brooks 7, adidas 6, New Balance 3 |
+| US | Amazon 320, Road Runner Sports 88, ~~Zappos 83~~ (feed **off** since 4 Dec: 0 % on ≥ 30 % off; back on only with a better offer after 8 Dec), Running Warehouse 67, Nike 15, Mizuno 15, Hoka 13, Puma 9, Brooks 7, adidas 6, New Balance 3 |
 | CA | Running Room 90, MEC 10 |
 | GB | Hoka UK 16, Nike UK 15, New Balance 5, Puma UK 3 |
 | DE | Running Warehouse DE 50, Nike DE 15, New Balance 10 |

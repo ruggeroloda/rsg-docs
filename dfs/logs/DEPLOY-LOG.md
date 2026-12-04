@@ -98,3 +98,10 @@ One entry per change to rsg-dfs, the test bench or the DFS parts of WordPress: d
 - Live check: Boston 13 with country AU: men RW AU A$139.95 + adidas AU A$221, women RW AU A$179.95 + adidas AU A$221, new logos, RW AU link lands on the product page; AWIN link lands on adidas.com.au product page with `awc` (adidas answers curl 403, bot filter).
 - Note: Intl `en-AU` writes AUD as plain "$" (correct for Australians; the US box uses "$" too).
 - Rollback: `UPDATE feeds SET enabled=0 WHERE country='AU'` + `python -m dfs.jobs build prices` (AU visitors back to US); or `python -m dfs.prices country AU off`; code `git revert 1454a6a`; `.env.bak-20261115-au`.
+
+
+## 4 Dec 2026 — Zappos feed off (Ruggero: "block zappos now, on live")
+- Why: Rakuten private offer 2115242 pays 0 % at ≥ 30 % off or with a non-whitelisted coupon; Dec orders so far: adiZero Evo SL $75 ($0, 50 % off list $149.95), Glycerin 23 $124.95 ($0). Config change only, applied straight to production on Ruggero's instruction (no staging step: the bench price build is stale).
+- rsg-dfs 21:26 UTC: `UPDATE feeds SET enabled=0` for `zappos` (note on the feed says why), then `python -m dfs.jobs build prices`: build 331 shoes with offers, 80 changed; push 80 of 80, purge done (21:28 UTC). `price_json` rows mentioning Zappos: 0. Live check (cached pages, Kinvara 14, SuperComp Pacer, Propel v4): no Zappos in the box.
+- Not touched: hand-written Zappos links in review data (`purchased_from_url`, 11 posts, CJ links) and in-content mentions (9 posts).
+- Rollback / back on: `UPDATE feeds SET enabled=1 WHERE feed='zappos'` + `docker exec dfs python -m dfs.jobs import zappos` (re-downloads and matches; offers then wait for the next Amazon push, or `build prices` to push now).
